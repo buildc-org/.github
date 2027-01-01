@@ -65,7 +65,7 @@ if [ -n "${HARDENING:-}" ]; then
     scan=false
     base_component="$(closure --base "$HARDENING_BASE")"
     if grep -qxF "$base_component" <<< "$changed_components" \
-        || grep -qE '^(\.ci/|\.github/workflows/build\.yml$)' <<< "$files"; then
+        || grep -qE '^(\.ci/|\.github/workflows/build\.yml$|\.github/buildc-version$)' <<< "$files"; then
         scan=true
     else
         chosen="$(selected "$HARDENING_BASE")"
