@@ -1,0 +1,32 @@
+---
+name: Check the shared library CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and test the shared scripts
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the linters
+        uses: ./library-ci/install-linters
+
+      - name: Lint
+        run: library-ci/lint.sh
+
+      - name: Test
+        run: python3 -m unittest discover -s library-ci

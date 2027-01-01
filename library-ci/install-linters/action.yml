@@ -1,0 +1,21 @@
+name: Install the linters
+description: Install the pinned shfmt and ruff releases
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        SHFMT_VERSION: "3.13.1"
+        SHFMT_SHA256: fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
+        RUFF_VERSION: "0.16.9"
+        RUFF_SHA256: 1bfbb819b5d4f9af501748862276b60e412d336034d99387691a4d4bce7a6f13
+      run: |
+        set -euo pipefail
+        curl -fsSLo /tmp/shfmt \
+          "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64"
+        echo "${SHFMT_SHA256}  /tmp/shfmt" | sha256sum -c -
+        sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
+        curl -fsSLo /tmp/ruff.tar.gz \
+          "https://github.com/astral-sh/ruff/releases/download/${RUFF_VERSION}/ruff-x86_64-unknown-linux-gnu.tar.gz"
+        echo "${RUFF_SHA256}  /tmp/ruff.tar.gz" | sha256sum -c -
+        sudo tar -xzf /tmp/ruff.tar.gz -C /usr/local/bin --strip-components=1
