@@ -257,6 +257,7 @@ jobs:
           # Each layer commit is slow on some runners and a leg never reuses a layer.
           cd "$ROOT" && sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" BUILDAH_LAYERS=false \
             "$BUILDC_BIN" build --no-tui
+          sudo "$BUILDC_BIN" validate --target "$IMAGE" "${IMAGE}:latest"
           shopt -s nullglob
           previous="$IMAGE"
           for alt in "${NAMES}".[0-9]*; do
@@ -269,6 +270,7 @@ jobs:
             echo "::endgroup::"
             sudo IMAGE_REGISTRY="$IMAGE_REGISTRY" BUILDAH_LAYERS=false \
               "$BUILDC_BIN" build --no-tui --target "$target"
+            sudo "$BUILDC_BIN" validate --target "$target" "${target}:latest"
             previous="$target"
           done
 
