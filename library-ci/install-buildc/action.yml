@@ -1,5 +1,5 @@
 name: Install the released tool
-description: Install the buildc release that the library names in .github/buildc-version, after a check of its release attestation. The action sets BUILDC_BIN, BUILDC_ASSETS and LIBRARY_CI. LIBRARY_CI is the folder of the shared scripts
+description: Install the latest buildc release after a check of its release attestation. A library can hold an older release in .github/buildc-version. The action sets BUILDC_BIN, BUILDC_ASSETS and LIBRARY_CI. LIBRARY_CI is the folder of the shared scripts
 runs:
   using: composite
   steps:
@@ -9,12 +9,16 @@ runs:
       run: |
         set -euo pipefail
         file=.github/buildc-version
-        VERSION=""
-        [ ! -f "$file" ] || VERSION="$(< "$file")"
-        if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-          echo "::error::${file} does not hold a buildc release. Write one release tag in it, such as v0.2.14."
-          exit 1
+        if [ -f "$file" ]; then
+          VERSION="$(< "$file")"
+          if ! [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::${file} does not hold a buildc release. Write one release tag in it, such as v0.2.14."
+            exit 1
+          fi
+        else
+          VERSION="$(gh release view --repo buildc-org/buildc --json tagName --jq .tagName)"
         fi
+        echo "Installing buildc ${VERSION}"
         dir="${RUNNER_TEMP}/buildc"
         tarball="${dir}/buildc-${VERSION}-x86_64-linux-musl.tar.gz"
         mkdir -p "$dir"
