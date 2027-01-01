@@ -13,12 +13,14 @@ bootc='[
   {"image":"bootc","family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
   {"image":"bootc","family":"rhel","base":"quay.io/rockylinux/rockylinux:10"}
 ]'
-systems='[
-  {"family":"fedora","base":"quay.io/fedora/fedora-bootc:44"},
-  {"family":"debian","base":"docker.io/library/debian:forky"},
-  {"family":"ubuntu","base":"docker.io/library/ubuntu:26.04"},
-  {"family":"rhel","base":"quay.io/centos-bootc/centos-bootc:stream10"}
-]'
+# The Fedora legs follow the release that the core library's base component defaults to.
+fedora="$(cd "${CORE:-.}" && python3 "$tools/closure.py" --image base-image/fedora-bootc)"
+systems="$(jq -nc --arg fedora "$fedora" '[
+  {family: "fedora", base: $fedora},
+  {family: "debian", base: "docker.io/library/debian:forky"},
+  {family: "ubuntu", base: "docker.io/library/ubuntu:26.04"},
+  {family: "rhel", base: "quay.io/centos-bootc/centos-bootc:stream10"}
+]')"
 [ -d "$components_dir/bootc-base" ] || bootc='[]'
 hardening='[]'
 if [ -n "${HARDENING:-}" ]; then
