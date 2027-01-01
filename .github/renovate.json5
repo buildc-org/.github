@@ -6,16 +6,7 @@
     ":gitSignOff",
   ],
 
-  "enabledManagers": ["github-actions", "custom.regex"],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^library-ci/install-buildc/action\\.yml$/"],
-      "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*VERSION: (?<currentValue>\\S+)",
-      ],
-    },
-  ],
+  "enabledManagers": ["github-actions"],
   // The pull request title check requires a typed subject. Renovate otherwise guesses the commit style from the history.
   "semanticCommits": "enabled",
   "rebaseWhen": "never",
